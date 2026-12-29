@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>AI Code Studio — Reformed</title>
+  <title>AI Code Studio — DeepSeek</title>
   <style>
     :root {
       --bg: #070c17;
@@ -41,7 +41,6 @@
     }
     .hidden { display: none !important; }
 
-    /* Lock Screen */
     #lockScreen {
       position: fixed; inset: 0; z-index: 90;
       display: flex; align-items: center; justify-content: center;
@@ -61,7 +60,6 @@
     .lock-card p { margin: 0 0 16px; color: var(--muted); font-size: 13px; }
     .lock-err { color: #fca5a5; font-size: 12px; min-height: 18px; margin-top: 8px; }
 
-    /* Controls */
     input, select, textarea, button {
       font-family: inherit; color: var(--text); background: var(--panel-2);
       border: 1px solid var(--border); border-radius: 10px; outline: none;
@@ -77,7 +75,6 @@
     button.danger { background: rgba(239,68,68,.16); border-color: rgba(239,68,68,.45); color: #fca5a5; }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
 
-    /* Shell */
     #app { display: flex; flex-direction: column; height: 100dvh; width: 100%; }
     header {
       flex-shrink: 0; background: var(--panel); border-bottom: 1px solid var(--border);
@@ -90,7 +87,6 @@
     .dot.busy { background: var(--warn); }
     .dot.err { background: var(--danger); }
 
-    /* Banner */
     #banner {
       flex-shrink: 0; margin: 8px 10px 0; padding: 9px 12px; border-radius: 10px;
       background: rgba(239,68,68,.16); border: 1px solid rgba(239,68,68,.5);
@@ -100,7 +96,6 @@
       background: rgba(34,197,94,.14); border-color: rgba(34,197,94,.45); color: #bbf7d0;
     }
 
-    /* Messages */
     #messages {
       flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
       padding: 12px; display: flex; flex-direction: column; gap: 10px;
@@ -136,13 +131,11 @@
     pre { margin: 0; padding: 10px; overflow-x: auto; font-family: var(--mono); font-size: 12px; line-height: 1.45; }
     .icode { font-family: var(--mono); font-size: 12.5px; background: rgba(255,255,255,.09); padding: 1px 5px; border-radius: 4px; }
 
-    /* Composer */
     .composer { flex-shrink: 0; background: var(--panel); border-top: 1px solid var(--border); padding: 8px 10px; }
     .composer-row { max-width: 920px; margin: 0 auto; display: flex; gap: 8px; align-items: flex-end; }
     textarea { flex: 1; min-height: 46px; max-height: 160px; padding: 10px 12px; font-size: 14px; resize: none; line-height: 1.4; }
     .composer-meta { max-width: 920px; margin: 6px auto 0; display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); }
 
-    /* Drawers */
     .drawer {
       position: fixed; inset: 0 0 0 auto; width: min(380px, 92vw); z-index: 70;
       background: var(--panel); border-left: 1px solid var(--border);
@@ -160,7 +153,7 @@
 <body>
   <div id="lockScreen">
     <form class="lock-card" id="lockForm">
-      <div class="pill">Reformed • Low-Lag</div>
+      <div class="pill">DeepSeek • Turbo</div>
       <h1>AI Code Studio</h1>
       <p>Enter password to unlock.</p>
       <input id="passInput" type="password" placeholder="Password" autocomplete="off" required />
@@ -173,9 +166,8 @@
     <header>
       <button class="ghost" id="chatsBtn">Chats</button>
       <select id="modelSelect">
-        <option value="gemini-4-hydrogen">gemini-4-hydrogen</option>
-        <option value="gemini-4-neon">gemini-4-neon</option>
-        <option value="gemini-4-carbon">gemini-4-carbon</option>
+        <option value="deepseek-flash">deepseek-flash (Fastest Coding)</option>
+        <option value="deepseek-v4-pro">deepseek-v4-pro (Deep Coding)</option>
       </select>
       <select id="themeSelect">
         <option value="neon">Blue</option>
@@ -205,7 +197,7 @@
         <button class="primary" id="sendBtn" style="height:46px; padding:0 16px;">Send</button>
       </div>
       <div class="composer-meta">
-        <span id="quotaText">Quota today: 0 / 500</span>
+        <span id="quotaText">Calls today: 0 / 500</span>
         <span id="statusText">Ready</span>
       </div>
     </div>
@@ -238,13 +230,13 @@
 
   <div id="keyDrawer" class="drawer hidden">
     <div style="display:flex; justify-content:space-between; align-items:center;">
-      <strong>API Key &amp; Quota</strong>
+      <strong>DeepSeek Key &amp; Meter</strong>
       <button class="ghost" data-close="keyDrawer">Close</button>
     </div>
-    <label style="font-size:12px;color:var(--muted);">Gemini API Key</label>
-    <input id="apiKeyInput" type="password" placeholder="Paste API key..." />
+    <label style="font-size:12px;color:var(--muted);">DeepSeek API Key</label>
+    <input id="apiKeyInput" type="password" placeholder="sk-..." />
     <button class="primary" id="saveKeyBtn">Save Key</button>
-    <label style="font-size:12px;color:var(--muted);margin-top:8px;">Daily Cap Meter</label>
+    <label style="font-size:12px;color:var(--muted);margin-top:8px;">Daily Meter Cap</label>
     <input id="dailyCapInput" type="number" min="1" value="500" />
     <button class="ghost" id="resetQuotaBtn">Reset Counter</button>
   </div>
@@ -254,10 +246,11 @@
       "use strict";
 
       var SITE_PASSWORD = "DO1A";
-      var EMBEDDED_API_KEY = "AQ.Ab8RN6IQdaxwX-AX2CDjaNQKEADaARarmbzh1-FuLmyCP5_ZRQ";
-      var STORAGE_KEY = "ai_code_studio_reformed_v1";
+      var EMBEDDED_API_KEY = "sk-8a3fb0fa903d4e42a68278e81dff46c3";
+      var API_URL = "https://api.deepseek.com/chat/completions";
+      var STORAGE_KEY = "ai_code_studio_deepseek_v1";
       var TIMEOUT_MS = 45000;
-      var FALLBACK_MODELS = ["gemini-4-hydrogen", "gemini-4-neon", "gemini-4-carbon"];
+      var FALLBACK_MODELS = ["deepseek-flash", "deepseek-v4-pro"];
 
       var $ = function (id) { return document.getElementById(id); };
 
@@ -291,7 +284,7 @@
         return {
           unlocked: false,
           apiKey: EMBEDDED_API_KEY,
-          model: "gemini-4-hydrogen",
+          model: "deepseek-flash",
           theme: "neon",
           sfx: true,
           dailyCap: 500,
@@ -400,7 +393,7 @@
         $("themeSelect").value = state.theme;
         $("sfxBtn").textContent = state.sfx ? "SFX: ON" : "SFX: OFF";
         $("memCount").textContent = state.memory.length;
-        $("quotaText").textContent = "Quota today: " + state.quotaUsed + " / " + state.dailyCap;
+        $("quotaText").textContent = "Calls today: " + state.quotaUsed + " / " + state.dailyCap;
         $("apiKeyInput").value = state.apiKey || "";
         $("dailyCapInput").value = state.dailyCap;
 
@@ -453,34 +446,42 @@
         $("keyDrawer").classList.add("hidden");
       }
 
-      function buildContents(messages) {
+      function buildMessages(messages, sysText) {
+        var out = [{ role: "system", content: sysText }];
         var recent = messages.slice(-10);
         var total = 0;
-        var out = [];
+        var hist = [];
         for (var i = recent.length - 1; i >= 0; i--) {
           var txt = String(recent[i].content || "").slice(0, 3000);
           total += txt.length;
-          if (total > 9000 && out.length >= 2) break;
-          out.unshift({ role: recent[i].role === "assistant" ? "model" : "user", parts: [{ text: txt }] });
+          if (total > 9000 && hist.length >= 2) break;
+          hist.unshift({ role: recent[i].role === "assistant" ? "assistant" : "user", content: txt });
         }
-        return out;
+        return out.concat(hist);
       }
 
-      async function fetchWithTimeout(model, key, sysText, contents) {
+      async function fetchDeepSeek(model, key, payloadMessages) {
         var controller = new AbortController();
         activeController = controller;
         var timer = setTimeout(function () { controller.abort(); }, TIMEOUT_MS);
         try {
-          var url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent";
-          return await fetch(url, {
+          var body = {
+            model: model,
+            messages: payloadMessages,
+            temperature: 0.25,
+            max_tokens: 2048
+          };
+          if (model === "deepseek-flash") {
+            body.thinking = { type: "disabled" };
+          }
+          return await fetch(API_URL, {
             method: "POST",
             signal: controller.signal,
-            headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-            body: JSON.stringify({
-              system_instruction: { parts: [{ text: sysText }] },
-              contents: contents,
-              generationConfig: { temperature: 0.25, maxOutputTokens: 2048 }
-            })
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": "Bearer " + key
+            },
+            body: JSON.stringify(body)
           });
         } finally {
           clearTimeout(timer);
@@ -492,7 +493,7 @@
         var text = $("promptInput").value.trim();
         if (!text || activeController) return;
         var key = (state.apiKey || EMBEDDED_API_KEY || "").trim();
-        if (!key) { playSfx("err"); showBanner("Add your API key under Key first.", false); return; }
+        if (!key) { playSfx("err"); showBanner("Add your DeepSeek API key under Key first.", false); return; }
 
         var chat = state.chats[state.activeChatId];
         if (!chat.messages.length) chat.title = text.slice(0, 28);
@@ -511,33 +512,25 @@
 
         var sysText = "You are a fast, accurate coding assistant. Deliver complete, working code.\n" +
           (state.memory.length ? "Memory:\n- " + state.memory.join("\n- ") : "");
-        var contents = buildContents(chat.messages);
+        var payloadMessages = buildMessages(chat.messages, sysText);
 
         var candidates = [state.model].concat(FALLBACK_MODELS.filter(function (m) { return m !== state.model; }));
         var res = null;
         var modelUsed = state.model;
-        var lastErr = null;
 
         for (var i = 0; i < candidates.length; i++) {
           if (manualStop) break;
           modelUsed = candidates[i];
           setStatus("busy", i === 0 ? "Calling " + modelUsed + "..." : "Retrying on " + modelUsed + "...");
           try {
-            res = await fetchWithTimeout(modelUsed, key, sysText, contents);
-            if (res.status === 404 || res.status === 503) {
-              lastErr = "HTTP " + res.status;
-              continue;
-            }
+            res = await fetchDeepSeek(modelUsed, key, payloadMessages);
+            if (res.status === 404 || res.status === 503) continue;
             break;
           } catch (err) {
-            lastErr = err;
             if (manualStop) break;
-            if (i === 0) continue; // one automatic retry on timeout/network stall
+            if (i === 0) continue;
           }
         }
-
-        state.quotaDate = todayKey();
-        state.quotaUsed += 1;
 
         if (manualStop) {
           chat.messages.pop();
@@ -548,7 +541,7 @@
           chat.messages.pop();
           playSfx("err");
           setStatus("err", "Timed out");
-          showBanner("Request timed out after retries. Check your API key permissions or connection.", false);
+          showBanner("Request timed out after retries.", false);
           saveState(); renderAll();
         } else {
           var data = await res.json().catch(function () { return {}; });
@@ -557,11 +550,13 @@
             chat.messages.pop();
             playSfx("err");
             setStatus("err", "Error " + res.status);
-            showBanner("API Error (" + res.status + "): " + errMsg, false);
+            showBanner("DeepSeek Error (" + res.status + "): " + errMsg, false);
             saveState(); renderAll();
           } else {
-            var parts = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
-            var reply = parts.map(function (p) { return p.text || ""; }).join("") || "(Empty response)";
+            state.quotaDate = todayKey();
+            state.quotaUsed += 1;
+            var msg = (data.choices && data.choices[0] && data.choices[0].message) || {};
+            var reply = msg.content || "(Empty response)";
             chat.messages.push({ role: "assistant", content: reply });
             var sec = ((Date.now() - t0) / 1000).toFixed(1);
             setStatus("ok", sec + "s (" + modelUsed + ")");
@@ -630,7 +625,7 @@
       };
       $("saveKeyBtn").onclick = function () {
         state.apiKey = $("apiKeyInput").value.trim();
-        saveState(); closeDrawers(); showBanner("API key saved.", true); playSfx("ok");
+        saveState(); closeDrawers(); showBanner("DeepSeek key saved.", true); playSfx("ok");
       };
       $("dailyCapInput").onchange = function () { state.dailyCap = Math.max(1, Number(this.value) || 500); saveState(); renderAll(); };
       $("resetQuotaBtn").onclick = function () { state.quotaUsed = 0; saveState(); renderAll(); playSfx("copy"); };
