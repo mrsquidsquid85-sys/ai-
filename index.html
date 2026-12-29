@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>AI Code Studio — Turbo</title>
+  <title>AI Code Studio — Reformed</title>
   <style>
     :root {
-      --bg: #080d18;
-      --panel: #101829;
-      --panel2: #172238;
-      --border: #263554;
+      --bg: #070c17;
+      --panel: #0f172a;
+      --panel-2: #17223b;
+      --border: #27385c;
       --text: #f1f5f9;
       --muted: #94a3b8;
       --accent: #3b82f6;
-      --accent2: #22d3ee;
+      --accent-2: #22d3ee;
       --ok: #22c55e;
       --warn: #f59e0b;
       --danger: #ef4444;
@@ -21,16 +21,16 @@
       --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
     html[data-theme="emerald"] {
-      --bg: #06130e; --panel: #0b221a; --panel2: #123327; --border: #1e523f;
-      --accent: #10b981; --accent2: #a3e635;
+      --bg: #05120d; --panel: #0b2119; --panel-2: #123327; --border: #1e5340;
+      --accent: #10b981; --accent-2: #a3e635;
     }
     html[data-theme="sunset"] {
-      --bg: #160912; --panel: #24101d; --panel2: #331729; --border: #592647;
-      --accent: #f43f5e; --accent2: #fb923c;
+      --bg: #150812; --panel: #230f1d; --panel-2: #321629; --border: #592647;
+      --accent: #f43f5e; --accent-2: #fb923c;
     }
     html[data-theme="purple"] {
-      --bg: #0d0818; --panel: #170f2b; --panel2: #221740; --border: #3d2870;
-      --accent: #a855f7; --accent2: #38bdf8;
+      --bg: #0c0717; --panel: #160e2a; --panel-2: #21163f; --border: #3d2870;
+      --accent: #a855f7; --accent-2: #38bdf8;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -48,12 +48,12 @@
       padding: 20px; background: var(--bg);
     }
     .lock-card {
-      width: 100%; max-width: 360px; background: var(--panel);
+      width: 100%; max-width: 370px; background: var(--panel);
       border: 1px solid var(--border); border-radius: 16px; padding: 26px;
     }
-    .badge {
+    .pill {
       display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .06em;
-      text-transform: uppercase; color: var(--accent2);
+      text-transform: uppercase; color: var(--accent-2);
       border: 1px solid var(--border); border-radius: 999px;
       padding: 3px 10px; margin-bottom: 10px;
     }
@@ -63,42 +63,40 @@
 
     /* Controls */
     input, select, textarea, button {
-      font-family: inherit; color: var(--text); background: var(--panel2);
+      font-family: inherit; color: var(--text); background: var(--panel-2);
       border: 1px solid var(--border); border-radius: 10px; outline: none;
     }
     input, select { padding: 9px 11px; font-size: 14px; width: 100%; }
     button {
-      padding: 9px 13px; font-size: 13px; font-weight: 700; cursor: pointer;
+      padding: 8px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer;
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     }
     button:active { opacity: 0.8; }
     button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
     button.ghost { background: transparent; }
-    button.danger { background: rgba(239,68,68,.15); border-color: rgba(239,68,68,.45); color: #fca5a5; }
+    button.danger { background: rgba(239,68,68,.16); border-color: rgba(239,68,68,.45); color: #fca5a5; }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
 
-    /* App Shell */
+    /* Shell */
     #app { display: flex; flex-direction: column; height: 100dvh; width: 100%; }
     header {
       flex-shrink: 0; background: var(--panel); border-bottom: 1px solid var(--border);
       padding: 8px 10px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
     }
     header select { width: auto; padding: 6px 8px; font-size: 12px; }
-    header button { padding: 6px 10px; font-size: 12px; }
+    header button { padding: 6px 9px; font-size: 12px; }
     .spacer { flex: 1; }
-    .status-dot {
-      width: 8px; height: 8px; border-radius: 50%; background: var(--ok); display: inline-block;
-    }
-    .status-dot.busy { background: var(--warn); }
-    .status-dot.err { background: var(--danger); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); display: inline-block; }
+    .dot.busy { background: var(--warn); }
+    .dot.err { background: var(--danger); }
 
-    /* Alert Bar */
-    #alertBar {
+    /* Banner */
+    #banner {
       flex-shrink: 0; margin: 8px 10px 0; padding: 9px 12px; border-radius: 10px;
       background: rgba(239,68,68,.16); border: 1px solid rgba(239,68,68,.5);
       color: #fecaca; font-size: 12.5px; display: flex; justify-content: space-between; gap: 8px;
     }
-    #alertBar.ok {
+    #banner.ok {
       background: rgba(34,197,94,.14); border-color: rgba(34,197,94,.45); color: #bbf7d0;
     }
 
@@ -108,24 +106,23 @@
       padding: 12px; display: flex; flex-direction: column; gap: 10px;
     }
     .empty {
-      margin: auto; text-align: center; color: var(--muted); max-width: 360px; padding: 20px;
+      margin: auto; text-align: center; color: var(--muted); max-width: 380px; padding: 20px;
     }
     .empty h2 { margin: 0 0 6px; color: var(--text); font-size: 19px; }
     .chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 12px; }
     .chip { font-size: 12px; padding: 6px 10px; border-radius: 999px; background: var(--panel); font-weight: 600; }
 
     .msg {
-      max-width: 900px; width: 100%; margin: 0 auto;
+      max-width: 920px; width: 100%; margin: 0 auto;
       padding: 11px 14px; border-radius: 12px; border: 1px solid var(--border);
       background: var(--panel); font-size: 14px; line-height: 1.5;
       word-wrap: break-word; overflow-wrap: anywhere;
     }
-    .msg.user { background: var(--panel2); border-left: 3px solid var(--accent); }
-    .msg.assistant { border-left: 3px solid var(--accent2); }
+    .msg.user { background: var(--panel-2); border-left: 3px solid var(--accent); }
+    .msg.assistant { border-left: 3px solid var(--accent-2); }
     .msg-role {
       font-size: 10.5px; font-weight: 700; text-transform: uppercase;
       letter-spacing: .06em; color: var(--muted); margin-bottom: 5px;
-      display: flex; justify-content: space-between;
     }
     .code-wrap {
       margin: 8px 0; border: 1px solid var(--border); border-radius: 8px;
@@ -133,33 +130,17 @@
     }
     .code-head {
       display: flex; justify-content: space-between; align-items: center;
-      padding: 5px 10px; background: #0e1526; font-size: 11px; color: var(--muted);
+      padding: 5px 10px; background: #0d1527; font-size: 11px; color: var(--muted);
     }
     .code-head button { padding: 3px 8px; font-size: 11px; border-radius: 6px; }
-    pre {
-      margin: 0; padding: 10px; overflow-x: auto; font-family: var(--mono);
-      font-size: 12px; line-height: 1.45;
-    }
-    .icode {
-      font-family: var(--mono); font-size: 12.5px;
-      background: rgba(255,255,255,.09); padding: 1px 5px; border-radius: 4px;
-    }
+    pre { margin: 0; padding: 10px; overflow-x: auto; font-family: var(--mono); font-size: 12px; line-height: 1.45; }
+    .icode { font-family: var(--mono); font-size: 12.5px; background: rgba(255,255,255,.09); padding: 1px 5px; border-radius: 4px; }
 
     /* Composer */
-    .composer {
-      flex-shrink: 0; background: var(--panel); border-top: 1px solid var(--border);
-      padding: 8px 10px;
-    }
-    .composer-row { max-width: 900px; margin: 0 auto; display: flex; gap: 8px; align-items: flex-end; }
-    textarea {
-      flex: 1; min-height: 46px; max-height: 160px; padding: 10px 12px;
-      font-size: 14px; resize: none; line-height: 1.4;
-    }
-    .composer-meta {
-      max-width: 900px; margin: 6px auto 0;
-      display: flex; justify-content: space-between; align-items: center;
-      font-size: 11.5px; color: var(--muted);
-    }
+    .composer { flex-shrink: 0; background: var(--panel); border-top: 1px solid var(--border); padding: 8px 10px; }
+    .composer-row { max-width: 920px; margin: 0 auto; display: flex; gap: 8px; align-items: flex-end; }
+    textarea { flex: 1; min-height: 46px; max-height: 160px; padding: 10px 12px; font-size: 14px; resize: none; line-height: 1.4; }
+    .composer-meta { max-width: 920px; margin: 6px auto 0; display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); }
 
     /* Drawers */
     .drawer {
@@ -169,7 +150,7 @@
     }
     .drawer-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
     .drawer-item {
-      background: var(--panel2); border: 1px solid var(--border); border-radius: 8px;
+      background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px;
       padding: 8px 10px; font-size: 12.5px;
       display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;
     }
@@ -179,7 +160,7 @@
 <body>
   <div id="lockScreen">
     <form class="lock-card" id="lockForm">
-      <div class="badge">Turbo • Zero Lag</div>
+      <div class="pill">Reformed • Low-Lag</div>
       <h1>AI Code Studio</h1>
       <p>Enter password to unlock.</p>
       <input id="passInput" type="password" placeholder="Password" autocomplete="off" required />
@@ -192,9 +173,9 @@
     <header>
       <button class="ghost" id="chatsBtn">Chats</button>
       <select id="modelSelect">
-        <option value="gemini-2.5-flash">gemini-2.5-flash (Fastest)</option>
         <option value="gemini-4-hydrogen">gemini-4-hydrogen</option>
-        <option value="gemini-2.5-pro">gemini-2.5-pro (Smartest)</option>
+        <option value="gemini-4-neon">gemini-4-neon</option>
+        <option value="gemini-4-carbon">gemini-4-carbon</option>
       </select>
       <select id="themeSelect">
         <option value="neon">Blue</option>
@@ -203,16 +184,16 @@
         <option value="purple">Purple</option>
       </select>
       <span class="spacer"></span>
-      <span class="status-dot" id="statusDot" title="Status"></span>
+      <span class="dot" id="statusDot"></span>
       <button class="ghost" id="sfxBtn">SFX: ON</button>
       <button class="ghost" id="memBtn">Mem (<span id="memCount">0</span>)</button>
       <button class="ghost" id="keyBtn">Key</button>
       <button class="ghost" id="lockBtn">Lock</button>
     </header>
 
-    <div id="alertBar" class="hidden">
-      <span id="alertText"></span>
-      <button class="ghost" id="alertClose" style="padding:2px 6px;font-size:11px;">X</button>
+    <div id="banner" class="hidden">
+      <span id="bannerText"></span>
+      <button class="ghost" id="bannerClose" style="padding:2px 6px;font-size:11px;">X</button>
     </div>
 
     <div id="messages"></div>
@@ -225,17 +206,16 @@
       </div>
       <div class="composer-meta">
         <span id="quotaText">Quota today: 0 / 500</span>
-        <span id="latencyText">Ready</span>
+        <span id="statusText">Ready</span>
       </div>
     </div>
   </div>
 
   <div id="backdrop" class="backdrop hidden"></div>
 
-  <!-- Chats Drawer -->
   <div id="chatsDrawer" class="drawer hidden">
     <div style="display:flex; justify-content:space-between; align-items:center;">
-      <strong>Saved Chats</strong>
+      <strong>Chats</strong>
       <button class="ghost" data-close="chatsDrawer">Close</button>
     </div>
     <button class="primary" id="newChatBtn">+ New Chat</button>
@@ -243,13 +223,12 @@
     <div class="drawer-list" id="chatList"></div>
   </div>
 
-  <!-- Memory Drawer -->
   <div id="memDrawer" class="drawer hidden">
     <div style="display:flex; justify-content:space-between; align-items:center;">
       <strong>Persistent Memory</strong>
       <button class="ghost" data-close="memDrawer">Close</button>
     </div>
-    <p style="margin:0;font-size:12px;color:var(--muted);">Sent with every prompt so it always remembers your rules.</p>
+    <p style="margin:0;font-size:12px;color:var(--muted);">Injected into every request as rules and facts.</p>
     <div style="display:flex; gap:6px;">
       <input id="newMemInput" type="text" placeholder="Add rule or fact..." />
       <button class="primary" id="addMemBtn">Add</button>
@@ -257,18 +236,17 @@
     <div class="drawer-list" id="memList"></div>
   </div>
 
-  <!-- Key Drawer -->
   <div id="keyDrawer" class="drawer hidden">
     <div style="display:flex; justify-content:space-between; align-items:center;">
       <strong>API Key &amp; Quota</strong>
       <button class="ghost" data-close="keyDrawer">Close</button>
     </div>
-    <label style="font-size:12px;color:var(--muted);">Google AI Studio API Key</label>
+    <label style="font-size:12px;color:var(--muted);">Gemini API Key</label>
     <input id="apiKeyInput" type="password" placeholder="Paste API key..." />
     <button class="primary" id="saveKeyBtn">Save Key</button>
-    <label style="font-size:12px;color:var(--muted);margin-top:8px;">Daily Request Cap (for meter)</label>
+    <label style="font-size:12px;color:var(--muted);margin-top:8px;">Daily Cap Meter</label>
     <input id="dailyCapInput" type="number" min="1" value="500" />
-    <button class="ghost" id="resetQuotaBtn">Reset Today's Counter</button>
+    <button class="ghost" id="resetQuotaBtn">Reset Counter</button>
   </div>
 
   <script>
@@ -277,12 +255,12 @@
 
       var SITE_PASSWORD = "DO1A";
       var EMBEDDED_API_KEY = "AQ.Ab8RN6IQdaxwX-AX2CDjaNQKEADaARarmbzh1-FuLmyCP5_ZRQ";
-      var STORAGE_KEY = "ai_code_studio_turbo_v1";
-      var REQUEST_TIMEOUT_MS = 30000;
+      var STORAGE_KEY = "ai_code_studio_reformed_v1";
+      var TIMEOUT_MS = 45000;
+      var FALLBACK_MODELS = ["gemini-4-hydrogen", "gemini-4-neon", "gemini-4-carbon"];
 
       var $ = function (id) { return document.getElementById(id); };
 
-      // Fast Web Audio SFX
       var audioCtx = null;
       function playSfx(kind) {
         if (!state.sfx) return;
@@ -305,18 +283,15 @@
       }
 
       function todayKey() {
-        try {
-          return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles" }).format(new Date());
-        } catch (e) {
-          return new Date().toISOString().slice(0, 10);
-        }
+        try { return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles" }).format(new Date()); }
+        catch (e) { return new Date().toISOString().slice(0, 10); }
       }
 
       function defaultState() {
         return {
           unlocked: false,
           apiKey: EMBEDDED_API_KEY,
-          model: "gemini-2.5-flash",
+          model: "gemini-4-hydrogen",
           theme: "neon",
           sfx: true,
           dailyCap: 500,
@@ -324,7 +299,7 @@
           quotaUsed: 0,
           memory: [
             "Return complete, runnable, copy-ready code with zero placeholders.",
-            "Keep explanations short and clear."
+            "Keep explanations concise and practical."
           ],
           activeChatId: "c1",
           chats: { c1: { id: "c1", title: "Build 1", messages: [] } }
@@ -332,8 +307,8 @@
       }
 
       var state = loadState();
-      var abortCtrl = null;
-      var timeoutId = null;
+      var activeController = null;
+      var manualStop = false;
 
       function loadState() {
         try {
@@ -344,26 +319,23 @@
           if (!parsed.chats[parsed.activeChatId]) parsed.activeChatId = Object.keys(parsed.chats)[0];
           if (parsed.quotaDate !== todayKey()) { parsed.quotaDate = todayKey(); parsed.quotaUsed = 0; }
           return parsed;
-        } catch (e) {
-          return defaultState();
-        }
+        } catch (e) { return defaultState(); }
       }
 
       function saveState() {
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
       }
 
-      function showAlert(msg, isOk) {
-        $("alertText").textContent = msg;
-        $("alertBar").className = isOk ? "ok" : "";
-        $("alertBar").classList.remove("hidden");
+      function showBanner(msg, isOk) {
+        $("bannerText").textContent = msg;
+        $("banner").className = isOk ? "ok" : "";
+        $("banner").classList.remove("hidden");
       }
-      function hideAlert() { $("alertBar").classList.add("hidden"); }
+      function hideBanner() { $("banner").classList.add("hidden"); }
 
       function setStatus(mode, text) {
-        var dot = $("statusDot");
-        dot.className = "status-dot" + (mode === "busy" ? " busy" : mode === "err" ? " err" : "");
-        $("latencyText").textContent = text;
+        $("statusDot").className = "dot" + (mode === "busy" ? " busy" : mode === "err" ? " err" : "");
+        $("statusText").textContent = text;
       }
 
       function esc(s) {
@@ -399,12 +371,12 @@
         if (!chat || !chat.messages.length) {
           box.innerHTML =
             '<div class="empty">' +
-              '<h2>Ready. Fast. Bulletproof.</h2>' +
-              '<p style="font-size:13px;margin:0;">Tap a quick prompt or type below.</p>' +
+              '<h2>Ready. Clean. Fast.</h2>' +
+              '<p style="font-size:13px;margin:0;">Tap a starter or type a prompt below.</p>' +
               '<div class="chips">' +
                 '<button class="chip" data-q="Write a clean discord.js v14 slash command template">discord.js v14 cmd</button>' +
-                '<button class="chip" data-q="Build a sleek single-file HTML calculator app">HTML calculator</button>' +
-                '<button class="chip" data-q="Fix common async/await fetch errors in JavaScript">JS fetch fix</button>' +
+                '<button class="chip" data-q="Build a responsive single-file HTML calculator">HTML calculator</button>' +
+                '<button class="chip" data-q="Fix async/await error handling in a JS fetch wrapper">JS fetch wrapper</button>' +
               '</div>' +
             '</div>';
           return;
@@ -412,7 +384,7 @@
         var html = "";
         for (var i = 0; i < chat.messages.length; i++) {
           var m = chat.messages[i];
-          html += '<div class="msg ' + m.role + '"><div class="msg-role"><span>' + m.role + '</span></div>' + renderText(m.content) + '</div>';
+          html += '<div class="msg ' + m.role + '"><div class="msg-role">' + m.role + '</div>' + renderText(m.content) + '</div>';
         }
         box.innerHTML = html;
         box.scrollTop = box.scrollHeight;
@@ -473,11 +445,7 @@
         });
       }
 
-      function openDrawer(id) {
-        closeDrawers();
-        $("backdrop").classList.remove("hidden");
-        $(id).classList.remove("hidden");
-      }
+      function openDrawer(id) { closeDrawers(); $("backdrop").classList.remove("hidden"); $(id).classList.remove("hidden"); }
       function closeDrawers() {
         $("backdrop").classList.add("hidden");
         $("chatsDrawer").classList.add("hidden");
@@ -486,114 +454,126 @@
       }
 
       function buildContents(messages) {
-        var recent = messages.slice(-12);
+        var recent = messages.slice(-10);
         var total = 0;
         var out = [];
         for (var i = recent.length - 1; i >= 0; i--) {
-          var txt = String(recent[i].content || "").slice(0, 3500);
+          var txt = String(recent[i].content || "").slice(0, 3000);
           total += txt.length;
-          if (total > 10000 && out.length >= 2) break;
+          if (total > 9000 && out.length >= 2) break;
           out.unshift({ role: recent[i].role === "assistant" ? "model" : "user", parts: [{ text: txt }] });
         }
         return out;
       }
 
-      function callModel(model, key, sysText, contents, signal) {
-        var url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent";
-        return fetch(url, {
-          method: "POST",
-          signal: signal,
-          headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-          body: JSON.stringify({
-            system_instruction: { parts: [{ text: sysText }] },
-            contents: contents,
-            generationConfig: { temperature: 0.25, maxOutputTokens: 4096 }
-          })
-        });
+      async function fetchWithTimeout(model, key, sysText, contents) {
+        var controller = new AbortController();
+        activeController = controller;
+        var timer = setTimeout(function () { controller.abort(); }, TIMEOUT_MS);
+        try {
+          var url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent";
+          return await fetch(url, {
+            method: "POST",
+            signal: controller.signal,
+            headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+            body: JSON.stringify({
+              system_instruction: { parts: [{ text: sysText }] },
+              contents: contents,
+              generationConfig: { temperature: 0.25, maxOutputTokens: 2048 }
+            })
+          });
+        } finally {
+          clearTimeout(timer);
+          if (activeController === controller) activeController = null;
+        }
       }
 
       async function sendPrompt() {
         var text = $("promptInput").value.trim();
-        if (!text || abortCtrl) return;
+        if (!text || activeController) return;
         var key = (state.apiKey || EMBEDDED_API_KEY || "").trim();
-        if (!key) { playSfx("err"); showAlert("Add your API key under Key first.", false); return; }
+        if (!key) { playSfx("err"); showBanner("Add your API key under Key first.", false); return; }
 
         var chat = state.chats[state.activeChatId];
         if (!chat.messages.length) chat.title = text.slice(0, 28);
         chat.messages.push({ role: "user", content: text });
         $("promptInput").value = "";
-        hideAlert();
+        manualStop = false;
+        hideBanner();
         playSfx("send");
         renderMessages();
         saveState();
 
         var t0 = Date.now();
-        abortCtrl = new AbortController();
-        timeoutId = setTimeout(function () { if (abortCtrl) abortCtrl.abort(); }, REQUEST_TIMEOUT_MS);
-
         $("sendBtn").classList.add("hidden");
         $("stopBtn").classList.remove("hidden");
-        setStatus("busy", "Sending...");
+        setStatus("busy", "Working...");
 
-        var sysText = "You are a fast, expert coding assistant. Return complete, clean, working code.\n" +
+        var sysText = "You are a fast, accurate coding assistant. Deliver complete, working code.\n" +
           (state.memory.length ? "Memory:\n- " + state.memory.join("\n- ") : "");
         var contents = buildContents(chat.messages);
 
-        try {
-          var modelUsed = state.model;
-          var res = await callModel(modelUsed, key, sysText, contents, abortCtrl.signal);
+        var candidates = [state.model].concat(FALLBACK_MODELS.filter(function (m) { return m !== state.model; }));
+        var res = null;
+        var modelUsed = state.model;
+        var lastErr = null;
 
-          // Automatic fallback if selected model returns 404
-          if (res.status === 404 && modelUsed !== "gemini-2.5-flash") {
-            modelUsed = "gemini-2.5-flash";
-            res = await callModel(modelUsed, key, sysText, contents, abortCtrl.signal);
+        for (var i = 0; i < candidates.length; i++) {
+          if (manualStop) break;
+          modelUsed = candidates[i];
+          setStatus("busy", i === 0 ? "Calling " + modelUsed + "..." : "Retrying on " + modelUsed + "...");
+          try {
+            res = await fetchWithTimeout(modelUsed, key, sysText, contents);
+            if (res.status === 404 || res.status === 503) {
+              lastErr = "HTTP " + res.status;
+              continue;
+            }
+            break;
+          } catch (err) {
+            lastErr = err;
+            if (manualStop) break;
+            if (i === 0) continue; // one automatic retry on timeout/network stall
           }
+        }
 
-          clearTimeout(timeoutId);
-          state.quotaDate = todayKey();
-          state.quotaUsed += 1;
+        state.quotaDate = todayKey();
+        state.quotaUsed += 1;
 
+        if (manualStop) {
+          chat.messages.pop();
+          setStatus("err", "Stopped");
+          showBanner("Request stopped.", false);
+          saveState(); renderAll();
+        } else if (!res) {
+          chat.messages.pop();
+          playSfx("err");
+          setStatus("err", "Timed out");
+          showBanner("Request timed out after retries. Check your API key permissions or connection.", false);
+          saveState(); renderAll();
+        } else {
           var data = await res.json().catch(function () { return {}; });
           if (!res.ok) {
             var errMsg = (data && data.error && data.error.message) ? data.error.message : ("HTTP " + res.status);
             chat.messages.pop();
             playSfx("err");
             setStatus("err", "Error " + res.status);
-            showAlert("API Error (" + res.status + "): " + errMsg, false);
+            showBanner("API Error (" + res.status + "): " + errMsg, false);
             saveState(); renderAll();
-            return;
-          }
-
-          var reply = "";
-          var parts = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
-          for (var i = 0; i < parts.length; i++) reply += (parts[i].text || "");
-          if (!reply) reply = "(No text returned. Try rephrasing.)";
-
-          chat.messages.push({ role: "assistant", content: reply });
-          var sec = ((Date.now() - t0) / 1000).toFixed(1);
-          setStatus("ok", sec + "s (" + modelUsed + ")");
-          playSfx("ok");
-          saveState(); renderAll();
-        } catch (err) {
-          clearTimeout(timeoutId);
-          chat.messages.pop();
-          playSfx("err");
-          if (err && err.name === "AbortError") {
-            setStatus("err", "Timed out / Stopped");
-            showAlert("Request stopped or timed out after 30s. Try again.", false);
           } else {
-            setStatus("err", "Network error");
-            showAlert("Network error: " + (err ? err.message : "unknown"), false);
+            var parts = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
+            var reply = parts.map(function (p) { return p.text || ""; }).join("") || "(Empty response)";
+            chat.messages.push({ role: "assistant", content: reply });
+            var sec = ((Date.now() - t0) / 1000).toFixed(1);
+            setStatus("ok", sec + "s (" + modelUsed + ")");
+            playSfx("ok");
+            saveState(); renderAll();
           }
-          saveState(); renderAll();
-        } finally {
-          abortCtrl = null;
-          $("stopBtn").classList.add("hidden");
-          $("sendBtn").classList.remove("hidden");
         }
+
+        $("stopBtn").classList.add("hidden");
+        $("sendBtn").classList.remove("hidden");
       }
 
-      // Event wiring
       $("lockForm").onsubmit = function (e) {
         e.preventDefault();
         if ($("passInput").value === SITE_PASSWORD) {
@@ -618,7 +598,7 @@
         }
       };
       $("sendBtn").onclick = sendPrompt;
-      $("stopBtn").onclick = function () { if (abortCtrl) abortCtrl.abort(); };
+      $("stopBtn").onclick = function () { manualStop = true; if (activeController) activeController.abort(); };
       $("promptInput").onkeydown = function (e) {
         if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); sendPrompt(); }
       };
@@ -629,7 +609,7 @@
       $("memBtn").onclick = function () { openDrawer("memDrawer"); };
       $("keyBtn").onclick = function () { openDrawer("keyDrawer"); };
       $("lockBtn").onclick = function () { state.unlocked = false; saveState(); renderAll(); };
-      $("alertClose").onclick = hideAlert;
+      $("bannerClose").onclick = hideBanner;
       $("backdrop").onclick = closeDrawers;
       document.querySelectorAll("[data-close]").forEach(function (b) { b.onclick = closeDrawers; });
       $("newChatBtn").onclick = function () {
@@ -650,7 +630,7 @@
       };
       $("saveKeyBtn").onclick = function () {
         state.apiKey = $("apiKeyInput").value.trim();
-        saveState(); closeDrawers(); showAlert("API key saved.", true); playSfx("ok");
+        saveState(); closeDrawers(); showBanner("API key saved.", true); playSfx("ok");
       };
       $("dailyCapInput").onchange = function () { state.dailyCap = Math.max(1, Number(this.value) || 500); saveState(); renderAll(); };
       $("resetQuotaBtn").onclick = function () { state.quotaUsed = 0; saveState(); renderAll(); playSfx("copy"); };
