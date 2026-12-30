@@ -1,439 +1,236 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="neon">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>AI Code Studio — DeepSeek 7-Role</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Link &amp; Code Extractor (File-Safe)</title>
   <style>
     :root {
-      --bg: #070c17; --panel: #0f172a; --panel-2: #17223b; --border: #27385c;
-      --text: #f1f5f9; --muted: #94a3b8; --accent: #3b82f6; --accent-2: #22d3ee;
-      --ok: #22c55e; --warn: #f59e0b; --danger: #ef4444;
+      --bg: #070d16;
+      --panel: #0f1b2d;
+      --panel-2: #162740;
+      --border: #284166;
+      --text: #eef4ff;
+      --muted: #98b0cf;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --err: #ef4444;
       --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
-    html[data-theme="emerald"] { --bg: #05120d; --panel: #0b2119; --panel-2: #123327; --border: #1e5340; --accent: #10b981; --accent-2: #a3e635; }
-    html[data-theme="sunset"] { --bg: #150812; --panel: #230f1d; --panel-2: #321629; --border: #592647; --accent: #f43f5e; --accent-2: #fb923c; }
-    html[data-theme="purple"] { --bg: #0c0717; --panel: #160e2a; --panel-2: #21163f; --border: #3d2870; --accent: #a855f7; --accent-2: #38bdf8; }
-
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html, body { margin: 0; height: 100%; width: 100%; background: var(--bg); color: var(--text); font-family: var(--sans); overflow: hidden; }
-    .hidden { display: none !important; }
-
-    #lockScreen { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; padding: 20px; background: var(--bg); }
-    .lock-card { width: 100%; max-width: 370px; background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 26px; }
-    .pill { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent-2); border: 1px solid var(--border); border-radius: 999px; padding: 3px 10px; margin-bottom: 10px; }
-    .lock-err { color: #fca5a5; font-size: 12px; min-height: 18px; margin-top: 8px; }
-
-    input, select, textarea, button { font-family: inherit; color: var(--text); background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; outline: none; }
-    input, select { padding: 9px 11px; font-size: 14px; width: 100%; }
-    button { padding: 8px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
-    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-    button.ghost { background: transparent; }
-    button.danger { background: rgba(239,68,68,.16); border-color: rgba(239,68,68,.45); color: #fca5a5; }
-    button:disabled { opacity: .5; cursor: not-allowed; }
-
-    #app { display: flex; flex-direction: column; height: 100dvh; width: 100%; }
-    header { flex-shrink: 0; background: var(--panel); border-bottom: 1px solid var(--border); padding: 8px 10px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    header select { width: auto; padding: 6px 8px; font-size: 12px; }
-    header button { padding: 6px 9px; font-size: 12px; }
-    .spacer { flex: 1; }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); display: inline-block; }
-    .dot.busy { background: var(--warn); }
-    .dot.err { background: var(--danger); }
-
-    #banner { flex-shrink: 0; margin: 8px 10px 0; padding: 9px 12px; border-radius: 10px; background: rgba(239,68,68,.16); border: 1px solid rgba(239,68,68,.5); color: #fecaca; font-size: 12.5px; display: flex; justify-content: space-between; gap: 8px; }
-    #banner.ok { background: rgba(34,197,94,.14); border-color: rgba(34,197,94,.45); color: #bbf7d0; }
-
-    #messages { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
-    .msg { max-width: 920px; width: 100%; margin: 0 auto; padding: 11px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--panel); font-size: 14px; line-height: 1.5; word-wrap: break-word; overflow-wrap: anywhere; contain: layout style; }
-    .msg.user { background: var(--panel-2); border-left: 3px solid var(--accent); }
-    .msg.assistant { border-left: 3px solid var(--accent-2); }
-    .msg-role { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: 5px; display: flex; justify-content: space-between; }
-    .code-wrap { margin: 8px 0; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: #05080f; }
-    .code-head { display: flex; justify-content: space-between; align-items: center; padding: 5px 10px; background: #0d1527; font-size: 11px; color: var(--muted); }
-    .code-head button { padding: 3px 8px; font-size: 11px; border-radius: 6px; }
-    pre { margin: 0; padding: 10px; overflow-x: auto; font-family: var(--mono); font-size: 12px; line-height: 1.45; }
-    .icode { font-family: var(--mono); font-size: 12.5px; background: rgba(255,255,255,.09); padding: 1px 5px; border-radius: 4px; }
-
-    .composer { flex-shrink: 0; background: var(--panel); border-top: 1px solid var(--border); padding: 8px 10px; }
-    .composer-row { max-width: 920px; margin: 0 auto; display: flex; gap: 8px; align-items: flex-end; }
-    textarea { flex: 1; min-height: 46px; max-height: 160px; padding: 10px 12px; font-size: 14px; resize: none; line-height: 1.4; }
-    .composer-meta { max-width: 920px; margin: 6px auto 0; display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); }
-
-    .drawer { position: fixed; inset: 0 0 0 auto; width: min(390px, 92vw); z-index: 70; background: var(--panel); border-left: 1px solid var(--border); padding: 14px; display: flex; flex-direction: column; gap: 10px; }
-    .drawer-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
-    .drawer-item { background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 65; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+    }
+    .wrap { max-width: 920px; margin: 0 auto; display: grid; gap: 12px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: grid;
+      gap: 10px;
+    }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    input, textarea, button {
+      font-family: inherit;
+      color: var(--text);
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 13px;
+    }
+    input { flex: 1; min-width: 220px; }
+    button { font-weight: 700; cursor: pointer; }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #051320; }
+    button.ok { background: rgba(34,197,94,.18); border-color: rgba(34,197,94,.5); color: #bbf7d0; }
+    textarea {
+      width: 100%;
+      min-height: 220px;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.45;
+      resize: vertical;
+    }
+    .meta { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+    .status.err { color: #fca5a5; }
+    .status.ok { color: #86efac; }
   </style>
 </head>
 <body>
-  <div id="lockScreen">
-    <form class="lock-card" id="lockForm">
-      <div class="pill">DeepSeek • 7-Role</div>
-      <h1 style="margin:0 0 6px;font-size:22px;">AI Code Studio</h1>
-      <p style="margin:0 0 16px;color:var(--muted);font-size:13px;">Enter password to unlock.</p>
-      <input id="passInput" type="password" placeholder="Password" autocomplete="off" required />
-      <button class="primary" type="submit" style="width:100%;margin-top:12px;">Unlock</button>
-      <div class="lock-err" id="lockErr"></div>
-    </form>
-  </div>
-
-  <div id="app" class="hidden">
-    <header>
-      <button class="ghost" id="chatsBtn">Chats</button>
-      <select id="roleSelect" title="6 specialist jobs + Everything router">
-        <option value="everything">Everything (All-in-One)</option>
-        <option value="coder">1. Coder (Speed Code)</option>
-        <option value="debugger">2. Debugger (Bug Hunt)</option>
-        <option value="architect">3. Architect (Systems)</option>
-        <option value="reviewer">4. Reviewer (Security/Diffs)</option>
-        <option value="ui">5. UI/UX (Frontend/CSS)</option>
-        <option value="memory">6. Scribe (Docs/Memory)</option>
-      </select>
-      <select id="themeSelect">
-        <option value="neon">Blue</option>
-        <option value="emerald">Green</option>
-        <option value="sunset">Sunset</option>
-        <option value="purple">Purple</option>
-      </select>
-      <span class="spacer"></span>
-      <span class="dot" id="statusDot"></span>
-      <button class="ghost" id="saverBtn" title="Force deepseek-flash on all roles">Saver: OFF</button>
-      <button class="ghost" id="sfxBtn">SFX: ON</button>
-      <button class="ghost" id="memBtn">Mem (<span id="memCount">0</span>)</button>
-      <button class="ghost" id="keyBtn">Key</button>
-      <button class="ghost" id="lockBtn">Lock</button>
-    </header>
-
-    <div id="banner" class="hidden">
-      <span id="bannerText"></span>
-      <button class="ghost" id="bannerClose" style="padding:2px 6px;font-size:11px;">X</button>
-    </div>
-
-    <div id="messages"></div>
-
-    <div class="composer">
-      <div class="composer-row">
-        <textarea id="promptInput" rows="2" placeholder="Ask to code, debug, or recall earlier turns..."></textarea>
-        <button class="danger hidden" id="stopBtn">Stop</button>
-        <button class="primary" id="sendBtn" style="height:46px;padding:0 16px;">Send</button>
+  <div class="wrap">
+    <section class="card">
+      <h1 style="margin:0;font-size:18px;">Link &amp; Code Dumper (File-Safe)</h1>
+      <div class="row">
+        <input id="urlInput" type="url" placeholder="https://chat.deepseek.com/share/..." />
+        <button class="primary" id="fetchBtn">Fetch Link</button>
       </div>
-      <div class="composer-meta">
-        <span id="quotaText">Calls today: 0 / 500</span>
-        <span id="statusText">Ready</span>
+      <div class="row">
+        <input id="proxyInput" type="url" placeholder="Optional proxy prefix (e.g. https://your-worker.dev/fetch?url=)" />
+        <button id="saveProxyBtn">Save Proxy</button>
       </div>
-    </div>
-  </div>
+      <div class="meta">
+        <span id="statusText" class="status">Ready. Direct browser fetch may fail on CORS or login-gated links.</span>
+        <span id="statsText">0 chars · 0 code blocks</span>
+      </div>
+    </section>
 
-  <div id="backdrop" class="backdrop hidden"></div>
-
-  <div id="chatsDrawer" class="drawer hidden">
-    <div style="display:flex;justify-content:space-between;align-items:center;"><strong>Chats</strong><button class="ghost" data-close="chatsDrawer">Close</button></div>
-    <button class="primary" id="newChatBtn">+ New Chat</button>
-    <button class="ghost" id="clearChatBtn">Clear Current Chat</button>
-    <div class="drawer-list" id="chatList"></div>
-  </div>
-
-  <div id="memDrawer" class="drawer hidden">
-    <div style="display:flex;justify-content:space-between;align-items:center;"><strong>Persistent Memory</strong><button class="ghost" data-close="memDrawer">Close</button></div>
-    <p style="margin:0;font-size:12px;color:var(--muted);">Pinned rules + auto-condensed chat recall.</p>
-    <div style="display:flex;gap:6px;"><input id="newMemInput" type="text" placeholder="Add rule or fact..." /><button class="primary" id="addMemBtn">Add</button></div>
-    <div class="drawer-list" id="memList"></div>
-  </div>
-
-  <div id="keyDrawer" class="drawer hidden">
-    <div style="display:flex;justify-content:space-between;align-items:center;"><strong>DeepSeek Key &amp; Meter</strong><button class="ghost" data-close="keyDrawer">Close</button></div>
-    <label style="font-size:12px;color:var(--muted);">DeepSeek API Key</label>
-    <input id="apiKeyInput" type="password" placeholder="sk-..." />
-    <button class="primary" id="saveKeyBtn">Save Key</button>
-    <label style="font-size:12px;color:var(--muted);margin-top:6px;">Daily Meter Cap</label>
-    <input id="dailyCapInput" type="number" min="1" value="500" />
-    <button class="ghost" id="resetQuotaBtn">Reset Counter</button>
+    <section class="card">
+      <div class="row">
+        <button class="ok" id="copyBtn">Copy All</button>
+        <button id="pasteBtn">Paste From Clipboard</button>
+        <button class="primary" id="downloadBtn">Download .txt File</button>
+        <button id="clearBtn">Clear</button>
+      </div>
+      <textarea id="outputBox" placeholder="Fetched text & literal code blocks will load here (capped in-view if huge; full text is kept in the downloadable file)."></textarea>
+    </section>
   </div>
 
   <script>
     (function () {
       "use strict";
 
-      var SITE_PASSWORD = "DO1A";
-      var EMBEDDED_API_KEY = "sk-8a3fb0fa903d4e42a68278e81dff46c3";
-      var API_URL = "https://api.deepseek.com/chat/completions";
-      var STORAGE_KEY = "ai_code_studio_ds_7role_v2";
-      var TIMEOUT_MS = 45000;
+      const PROXY_KEY = "ai_link_extractor_proxy_v1";
+      const MAX_PREVIEW_CHARS = 250000; // Keeps textarea responsive on huge dumps
+      const $ = (id) => document.getElementById(id);
 
-      var ROLES = {
-        everything: { label: "Everything", ds: "deepseek-flash",  noThink: false, sys: "Full-stack principal engineer: accurate, runnable code, concise fixes." },
-        coder:      { label: "Coder",      ds: "deepseek-flash",  noThink: true,  sys: "Fast coder: clean, runnable code blocks with minimal fluff." },
-        debugger:   { label: "Debugger",   ds: "deepseek-v4-pro", noThink: false, sys: "Debugger: find exact root cause, edge cases, and minimal patch." },
-        architect:  { label: "Architect",  ds: "deepseek-v4-pro", noThink: false, sys: "Architect: clean modules, contracts, and trade-offs." },
-        reviewer:   { label: "Reviewer",   ds: "deepseek-flash",  noThink: true,  sys: "Reviewer: spot bugs, security issues, and return exact diffs." },
-        ui:         { label: "UI/UX",      ds: "deepseek-flash",  noThink: true,  sys: "UI engineer: responsive, GPU-light CSS and crisp controls." },
-        memory:     { label: "Scribe",     ds: "deepseek-flash",  noThink: true,  sys: "Scribe: concise symbol maps, decisions, and handoff notes." }
+      let fullDumpBlob = null;
+      let fullDumpText = "";
+
+      $("proxyInput").value = localStorage.getItem(PROXY_KEY) || "";
+
+      function setStatus(msg, kind) {
+        const el = $("statusText");
+        el.textContent = msg;
+        el.className = "status " + (kind || "");
+      }
+
+      function extractReadableAndCode(htmlOrText, sourceUrl) {
+        const trimmed = String(htmlOrText || "");
+        const looksLikeHtml = /<\/?[a-z][\s\S]*>/i.test(trimmed);
+
+        if (!looksLikeHtml) {
+          return { text: trimmed, codeBlocks: (trimmed.match(/```[\s\S]*?```/g) || []).length };
+        }
+
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(trimmed, "text/html");
+        doc.querySelectorAll("script, style, noscript").forEach((n) => n.remove());
+
+        const codeChunks = [];
+        doc.querySelectorAll("pre, code").forEach((el, i) => {
+          const raw = (el.textContent || "").trim();
+          if (raw.length > 12) {
+            codeChunks.push("--- CODE BLOCK #" + (i + 1) + " ---\n" + raw);
+          }
+        });
+
+        const bodyText = (doc.body ? doc.body.innerText : doc.textContent || "")
+          .replace(/\n{3,}/g, "\n\n")
+          .trim();
+
+        const combined = [
+          "SOURCE: " + sourceUrl,
+          "EXTRACTED_AT: " + new Date().toISOString(),
+          "",
+          "=== FULL TEXT ===",
+          bodyText,
+          "",
+          "=== LITERAL CODE BLOCKS ===",
+          codeChunks.join("\n\n")
+        ].join("\n");
+
+        return { text: combined, codeBlocks: codeChunks.length };
+      }
+
+      function storeDump(text, codeBlocks) {
+        fullDumpText = text;
+        fullDumpBlob = new Blob([text], { type: "text/plain;charset=utf-8" });
+
+        const preview = text.length > MAX_PREVIEW_CHARS
+          ? text.slice(0, MAX_PREVIEW_CHARS) + "\n\n[...TRUNCATED IN VIEW TO PREVENT LAG — USE 'Download .txt File' FOR FULL " + text.length + " CHARS...]"
+          : text;
+
+        $("outputBox").value = preview;
+        $("statsText").textContent = text.length.toLocaleString() + " chars · " + codeBlocks + " code blocks";
+      }
+
+      function buildFetchTarget(rawUrl) {
+        const proxy = ($("proxyInput").value || "").trim();
+        if (!proxy) return rawUrl;
+        if (proxy.includes("{url}")) return proxy.replace("{url}", encodeURIComponent(rawUrl));
+        return proxy + encodeURIComponent(rawUrl);
+      }
+
+      $("saveProxyBtn").onclick = () => {
+        localStorage.setItem(PROXY_KEY, ($("proxyInput").value || "").trim());
+        setStatus("Proxy saved.", "ok");
       };
 
-      var $ = function (id) { return document.getElementById(id); };
+      $("fetchBtn").onclick = async () => {
+        const url = ($("urlInput").value || "").trim();
+        if (!url) return setStatus("Enter a URL first.", "err");
 
-      var audioCtx = null;
-      function playSfx(kind) {
-        if (!state.sfx) return;
+        setStatus("Fetching...", "");
         try {
-          if (!audioCtx) { var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; audioCtx = new AC(); }
-          if (audioCtx.state === "suspended") audioCtx.resume();
-          var t = audioCtx.currentTime, o = audioCtx.createOscillator(), g = audioCtx.createGain();
-          o.connect(g); g.connect(audioCtx.destination);
-          if (kind === "ok") { o.frequency.setValueAtTime(520, t); o.frequency.exponentialRampToValueAtTime(880, t + 0.11); g.gain.setValueAtTime(0.05, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.13); o.start(t); o.stop(t + 0.14); }
-          else if (kind === "send") { o.frequency.setValueAtTime(340, t); o.frequency.exponentialRampToValueAtTime(520, t + 0.07); g.gain.setValueAtTime(0.04, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.08); o.start(t); o.stop(t + 0.09); }
-          else if (kind === "copy") { o.frequency.setValueAtTime(920, t); g.gain.setValueAtTime(0.03, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.05); o.start(t); o.stop(t + 0.06); }
-          else { o.type = "sawtooth"; o.frequency.setValueAtTime(200, t); o.frequency.exponentialRampToValueAtTime(120, t + 0.16); g.gain.setValueAtTime(0.05, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.17); o.start(t); o.stop(t + 0.18); }
-        } catch (e) {}
-      }
-
-      function todayKey() {
-        try { return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles" }).format(new Date()); }
-        catch (e) { return new Date().toISOString().slice(0, 10); }
-      }
-
-      function defaultState() {
-        return {
-          unlocked: false, apiKey: EMBEDDED_API_KEY, role: "everything",
-          tokenSaver: false, theme: "neon", sfx: true, dailyCap: 500,
-          quotaDate: todayKey(), quotaUsed: 0,
-          memory: ["Return complete, runnable code with zero placeholders.", "Keep explanations concise."],
-          activeChatId: "c1",
-          chats: { c1: { id: "c1", title: "Build 1", summary: "", messages: [] } }
-        };
-      }
-
-      var state = loadState();
-      var activeController = null;
-      var manualStop = false;
-      var codeStore = {};
-      var pendingRender = false;
-
-      function loadState() {
-        try {
-          var raw = localStorage.getItem(STORAGE_KEY);
-          var p = raw ? Object.assign(defaultState(), JSON.parse(raw)) : defaultState();
-          if (!p.apiKey && EMBEDDED_API_KEY) p.apiKey = EMBEDDED_API_KEY;
-          if (!p.chats || !Object.keys(p.chats).length) p = defaultState();
-          if (!p.chats[p.activeChatId]) p.activeChatId = Object.keys(p.chats)[0];
-          if (p.quotaDate !== todayKey()) { p.quotaDate = todayKey(); p.quotaUsed = 0; }
-          return p;
-        } catch (e) { return defaultState(); }
-      }
-
-      function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
-      function showBanner(msg, isOk) { $("bannerText").textContent = msg; $("banner").className = isOk ? "ok" : ""; $("banner").classList.remove("hidden"); }
-      function hideBanner() { $("banner").classList.add("hidden"); }
-      function setStatus(mode, text) { $("statusDot").className = "dot" + (mode === "busy" ? " busy" : mode === "err" ? " err" : ""); $("statusText").textContent = text; }
-      function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
-
-      function renderText(text) {
-        var re = new RegExp("```([a-zA-Z0-9_-]*)\\n([\\s\\S]*?)```", "g");
-        var parts = String(text).split(re), out = "";
-        for (var i = 0; i < parts.length; i += 3) {
-          var p = esc(parts[i] || "").replace(/`([^`\n]+)`/g, '<span class="icode">$1</span>').replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>").replace(/\n/g, "<br>");
-          if (p) out += "<div>" + p + "</div>";
-          if (i + 1 < parts.length) {
-            var lang = esc(parts[i + 1] || "code"), code = parts[i + 2] || "", cid = "c_" + Math.random().toString(36).slice(2, 9);
-            codeStore[cid] = code;
-            out += '<div class="code-wrap"><div class="code-head"><span>' + lang + '</span><button class="ghost" data-copy="' + cid + '">Copy</button></div><pre>' + esc(code) + '</pre></div>';
-          }
-        }
-        return out;
-      }
-
-      function buildMessageEl(m) {
-        var div = document.createElement("div");
-        div.className = "msg " + m.role;
-        var tag = m.role === "assistant" && m.roleLabel ? "assistant · " + m.roleLabel : m.role;
-        div.innerHTML = '<div class="msg-role"><span>' + esc(tag) + '</span></div>' + renderText(m.content);
-        return div;
-      }
-
-      function scheduleMessagesRender() {
-        if (pendingRender) return;
-        pendingRender = true;
-        requestAnimationFrame(function () {
-          pendingRender = false;
-          codeStore = {};
-          var box = $("messages");
-          var chat = state.chats[state.activeChatId];
-          box.textContent = "";
-          if (!chat || !chat.messages.length) {
-            box.innerHTML = '<div style="margin:auto;text-align:center;color:var(--muted);padding:20px;"><h2 style="margin:0 0 6px;color:var(--text);font-size:19px;">7 Roles. Zero Lag.</h2><p style="margin:0;font-size:13px;">Pick Everything or a specialist role above and send.</p></div>';
-            return;
-          }
-          var frag = document.createDocumentFragment();
-          for (var i = 0; i < chat.messages.length; i++) frag.appendChild(buildMessageEl(chat.messages[i]));
-          box.appendChild(frag);
-          box.scrollTop = box.scrollHeight;
-        });
-      }
-
-      function renderAll() {
-        document.documentElement.setAttribute("data-theme", state.theme || "neon");
-        $("lockScreen").classList.toggle("hidden", !!state.unlocked);
-        $("app").classList.toggle("hidden", !state.unlocked);
-        if (!state.unlocked) return;
-
-        $("roleSelect").value = state.role;
-        $("themeSelect").value = state.theme;
-        $("saverBtn").textContent = state.tokenSaver ? "Saver: ON" : "Saver: OFF";
-        $("sfxBtn").textContent = state.sfx ? "SFX: ON" : "SFX: OFF";
-        $("memCount").textContent = state.memory.length;
-        $("quotaText").textContent = "Calls today: " + state.quotaUsed + " / " + state.dailyCap;
-        $("apiKeyInput").value = state.apiKey || "";
-        $("dailyCapInput").value = state.dailyCap;
-        scheduleMessagesRender();
-
-        var cl = $("chatList"); cl.textContent = "";
-        Object.keys(state.chats).forEach(function (id) {
-          var c = state.chats[id], row = document.createElement("div"); row.className = "drawer-item";
-          if (id === state.activeChatId) row.style.borderColor = "var(--accent)";
-          var span = document.createElement("span"); span.textContent = c.title; span.style.cssText = "flex:1;cursor:pointer;";
-          span.onclick = function () { state.activeChatId = id; closeDrawers(); saveState(); renderAll(); };
-          var del = document.createElement("button"); del.className = "danger"; del.textContent = "X"; del.style.cssText = "padding:2px 7px;font-size:11px;";
-          del.onclick = function () { if (Object.keys(state.chats).length <= 1) c.messages = []; else { delete state.chats[id]; if (state.activeChatId === id) state.activeChatId = Object.keys(state.chats)[0]; } saveState(); renderAll(); };
-          row.appendChild(span); row.appendChild(del); cl.appendChild(row);
-        });
-
-        var ml = $("memList"); ml.textContent = "";
-        state.memory.forEach(function (txt, idx) {
-          var row = document.createElement("div"); row.className = "drawer-item";
-          var span = document.createElement("span"); span.textContent = txt;
-          var del = document.createElement("button"); del.className = "danger"; del.textContent = "X"; del.style.cssText = "padding:2px 7px;font-size:11px;";
-          del.onclick = function () { state.memory.splice(idx, 1); saveState(); renderAll(); };
-          row.appendChild(span); row.appendChild(del); ml.appendChild(row);
-        });
-      }
-
-      function updateRollingSummary(chat) {
-        if (chat.messages.length < 6) return;
-        var older = chat.messages.slice(-10, -4);
-        var notes = older.map(function (m) { return m.role[0].toUpperCase() + ": " + String(m.content).replace(/\s+/g, " ").slice(0, 120); });
-        chat.summary = notes.join(" | ").slice(0, 900);
-      }
-
-      function buildPayload(chat, roleCfg) {
-        var sys = roleCfg.sys;
-        if (state.memory.length) sys += "\nPinned memory:\n- " + state.memory.slice(-20).join("\n- ");
-        if (chat.summary) sys += "\nConversation recall:\n" + chat.summary;
-        var msgs = [{ role: "system", content: sys }];
-        var recent = chat.messages.slice(-8);
-        for (var i = 0; i < recent.length; i++) {
-          msgs.push({ role: recent[i].role === "assistant" ? "assistant" : "user", content: String(recent[i].content || "").slice(0, 2800) });
-        }
-        return msgs;
-      }
-
-      async function sendPrompt() {
-        var text = $("promptInput").value.trim();
-        if (!text || activeController) return;
-        var key = (state.apiKey || EMBEDDED_API_KEY || "").trim();
-        if (!key) { playSfx("err"); showBanner("Add your DeepSeek API key in Key first.", false); return; }
-
-        var chat = state.chats[state.activeChatId];
-        if (!chat.messages.length) chat.title = text.slice(0, 28);
-        var userMsg = { role: "user", content: text };
-        chat.messages.push(userMsg);
-        $("promptInput").value = "";
-        manualStop = false;
-        hideBanner();
-        playSfx("send");
-
-        var box = $("messages");
-        if (box.querySelector(".msg") === null) box.textContent = "";
-        box.appendChild(buildMessageEl(userMsg));
-        box.scrollTop = box.scrollHeight;
-
-        var roleCfg = ROLES[state.role] || ROLES.everything;
-        var modelId = state.tokenSaver ? "deepseek-flash" : roleCfg.ds;
-        var noThink = state.tokenSaver ? true : roleCfg.noThink;
-
-        var controller = new AbortController();
-        activeController = controller;
-        var timer = setTimeout(function () { controller.abort(); }, TIMEOUT_MS);
-        var t0 = Date.now();
-        $("sendBtn").classList.add("hidden"); $("stopBtn").classList.remove("hidden");
-        setStatus("busy", roleCfg.label + "...");
-
-        try {
-          var body = { model: modelId, messages: buildPayload(chat, roleCfg), temperature: 0.25, max_tokens: 2048 };
-          if (noThink) body.reasoning_effort = "none";
-
-          var res = await fetch(API_URL, {
-            method: "POST",
-            signal: controller.signal,
-            headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key },
-            body: JSON.stringify(body)
-          });
-          var data = await res.json().catch(function () { return {}; });
-          if (!res.ok) {
-            chat.messages.pop();
-            playSfx("err");
-            var errMsg = (data && data.error && data.error.message) ? data.error.message : ("HTTP " + res.status);
-            setStatus("err", "Error " + res.status);
-            showBanner("DeepSeek Error (" + res.status + "): " + errMsg, false);
-            scheduleMessagesRender();
-            return;
-          }
-
-          state.quotaDate = todayKey();
-          state.quotaUsed += 1;
-          var reply = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || "(Empty response)";
-          var aiMsg = { role: "assistant", roleLabel: roleCfg.label, content: reply };
-          chat.messages.push(aiMsg);
-          updateRollingSummary(chat);
-          saveState();
-
-          box.appendChild(buildMessageEl(aiMsg));
-          box.scrollTop = box.scrollHeight;
-          $("quotaText").textContent = "Calls today: " + state.quotaUsed + " / " + state.dailyCap;
-          setStatus("ok", ((Date.now() - t0) / 1000).toFixed(1) + "s · " + modelId);
-          playSfx("ok");
+          const target = buildFetchTarget(url);
+          const res = await fetch(target, { cache: "no-store" });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const raw = await res.text();
+          const parsed = extractReadableAndCode(raw, url);
+          storeDump(parsed.text, parsed.codeBlocks);
+          setStatus("Fetched and packed into file buffer.", "ok");
         } catch (err) {
-          chat.messages.pop();
-          playSfx("err");
-          setStatus("err", manualStop ? "Stopped" : "Timed out");
-          showBanner(manualStop ? "Request stopped." : "Request timed out or failed.", false);
-          scheduleMessagesRender();
-        } finally {
-          clearTimeout(timer);
-          activeController = null;
-          $("stopBtn").classList.add("hidden");
-          $("sendBtn").classList.remove("hidden");
+          setStatus("Fetch blocked (" + err.message + "). Paste page text/HTML below or use a proxy.", "err");
         }
-      }
+      };
 
-      function openDrawer(id) { closeDrawers(); $("backdrop").classList.remove("hidden"); $(id).classList.remove("hidden"); }
-      function closeDrawers() { $("backdrop").classList.add("hidden"); ["chatsDrawer", "memDrawer", "keyDrawer"].forEach(function (id) { $(id).classList.add("hidden"); }); }
+      $("copyBtn").onclick = async () => {
+        const text = fullDumpText || $("outputBox").value;
+        if (!text) return;
+        try {
+          await navigator.clipboard.writeText(text);
+          setStatus("Copied full text to clipboard.", "ok");
+        } catch {
+          $("outputBox").select();
+          document.execCommand("copy");
+          setStatus("Copied visible text.", "ok");
+        }
+      };
 
-      $("lockForm").onsubmit = function (e) { e.preventDefault(); if ($("passInput").value === SITE_PASSWORD) { state.unlocked = true; $("lockErr").textContent = ""; $("passInput").value = ""; playSfx("ok"); saveState(); renderAll(); } else { $("lockErr").textContent = "Wrong password."; playSfx("err"); } };
-      $("messages").onclick = function (e) { var btn = e.target.closest("button[data-copy]"); if (!btn) return; if (navigator.clipboard) navigator.clipboard.writeText(codeStore[btn.dataset.copy] || ""); playSfx("copy"); btn.textContent = "Copied!"; setTimeout(function () { btn.textContent = "Copy"; }, 900); };
-      $("sendBtn").onclick = sendPrompt;
-      $("stopBtn").onclick = function () { manualStop = true; if (activeController) activeController.abort(); };
-      $("promptInput").onkeydown = function (e) { if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); sendPrompt(); } };
-      $("roleSelect").onchange = function () { state.role = this.value; saveState(); playSfx("copy"); };
-      $("saverBtn").onclick = function () { state.tokenSaver = !state.tokenSaver; saveState(); renderAll(); playSfx("copy"); };
-      $("themeSelect").onchange = function () { state.theme = this.value; document.documentElement.setAttribute("data-theme", state.theme); saveState(); playSfx("copy"); };
-      $("sfxBtn").onclick = function () { state.sfx = !state.sfx; saveState(); renderAll(); if (state.sfx) playSfx("copy"); };
-      $("chatsBtn").onclick = function () { openDrawer("chatsDrawer"); };
-      $("memBtn").onclick = function () { openDrawer("memDrawer"); };
-      $("keyBtn").onclick = function () { openDrawer("keyDrawer"); };
-      $("lockBtn").onclick = function () { state.unlocked = false; saveState(); renderAll(); };
-      $("bannerClose").onclick = hideBanner;
-      $("backdrop").onclick = closeDrawers;
-      document.querySelectorAll("[data-close]").forEach(function (b) { b.onclick = closeDrawers; });
-      $("newChatBtn").onclick = function () { var id = "c_" + Date.now(); state.chats[id] = { id: id, title: "New Build", summary: "", messages: [] }; state.activeChatId = id; closeDrawers(); saveState(); renderAll(); };
-      $("clearChatBtn").onclick = function () { state.chats[state.activeChatId].messages = []; state.chats[state.activeChatId].summary = ""; closeDrawers(); saveState(); renderAll(); };
-      $("addMemBtn").onclick = function () { var v = $("newMemInput").value.trim(); if (!v) return; state.memory.unshift(v); $("newMemInput").value = ""; saveState(); renderAll(); playSfx("copy"); };
-      $("saveKeyBtn").onclick = function () { state.apiKey = $("apiKeyInput").value.trim(); saveState(); closeDrawers(); showBanner("Saved.", true); playSfx("ok"); };
-      $("dailyCapInput").onchange = function () { state.dailyCap = Math.max(1, Number(this.value) || 500); saveState(); renderAll(); };
-      $("resetQuotaBtn").onclick = function () { state.quotaUsed = 0; saveState(); renderAll(); playSfx("copy"); };
+      $("pasteBtn").onclick = async () => {
+        try {
+          const pasted = await navigator.clipboard.readText();
+          const parsed = extractReadableAndCode(pasted, $("urlInput").value || "clipboard");
+          storeDump(parsed.text, parsed.codeBlocks);
+          setStatus("Pasted and stored in file buffer.", "ok");
+        } catch {
+          setStatus("Clipboard read blocked by browser; paste directly into the box.", "err");
+        }
+      };
 
-      renderAll();
+      $("downloadBtn").onclick = () => {
+        if (!fullDumpBlob && !$("outputBox").value) return;
+        const blob = fullDumpBlob || new Blob([$("outputBox").value], { type: "text/plain;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "link-code-dump-" + Date.now() + ".txt";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+        setStatus("Downloaded .txt file.", "ok");
+      };
+
+      $("clearBtn").onclick = () => {
+        fullDumpBlob = null;
+        fullDumpText = "";
+        $("outputBox").value = "";
+        $("statsText").textContent = "0 chars · 0 code blocks";
+        setStatus("Cleared.", "");
+      };
     })();
   </script>
 </body>
